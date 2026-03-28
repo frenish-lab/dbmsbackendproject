@@ -1,0 +1,103 @@
+create database e_commerce;
+use e_commerce;
+drop database e_commerce;
+
+create table user(
+id int primary key auto_increment,
+name varchar(20) not null,
+email varchar(20) not null
+);
+
+alter table user modify column id int auto_increment;
+
+create table product(
+id int primary key auto_increment,
+name varchar(30) not null,
+price int not null,
+stock int,
+unit varchar(20)
+);
+
+create table orders(
+order_id int primary key auto_increment,
+user_id int,
+order_time datetime,
+foreign key (user_id) references  user(id) 
+);
+
+alter table orders modify order_time datetime default current_timestamp();
+alter table orders modify order_id int auto_increment;
+
+drop table orders;
+
+create table order_items(
+id int primary key auto_increment,
+order_id int,
+product_id int,
+qty int not null,
+foreign key (order_id) references orders(order_id),
+foreign key (product_id) references product(id)
+);
+drop table order_items;
+
+
+
+
+desc user;
+desc orders;
+desc product;
+desc order_items;
+
+
+insert into user(name,email) values("prisha","prisha@gmail.com");
+insert into user(name,email) values("krishana","krishana@gmail.com");
+select * from  user;
+
+
+insert into product(name,price,stock) values("phone",20000,10);
+insert into product(name,price,stock) values("leptop",35000,20);
+select * from product;
+
+
+DELIMITER //
+
+create procedure insert_order_item
+	(in u_id int,
+    in p_id int,
+    qty int
+    )
+begin
+	insert into orders(user_id) value (u_id);
+
+	insert into order_items(order_id,product_id,qty) 
+    values(last_insert_id(),p_id,qty);
+    
+end //
+
+DELIMITER  ;
+
+
+
+DELIMITER  //
+CREATE trigger update_stock 
+AFTER insert on order_items
+for each row
+begin
+	update product
+    set stock = stock - new.qty where id = new.product_id;
+	
+end //
+
+DELIMITER  ;
+
+
+
+call insert_order_item(1,1,2);
+
+select * from orders;
+
+select * from order_items;
+
+select * from order_items as oi
+join orders as o where oi.order_id=o.order_id 
+join product as p where oi.product_id = p.id; 
